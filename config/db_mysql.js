@@ -1,27 +1,38 @@
+
 const mysql = require('mysql2/promise');
 require('dotenv').config();
 
 const pool = mysql.createPool({
-    host: process.env.DB_HOST,
+    host: process.env.DB_HOST || 'localhost',
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_DATABASE,
-    port: process.env.DB_PORT,
-    ssl: {
-        rejectUnauthorized: false
-    },
+    port: Number(process.env.DB_PORT || 3306),
+
+    ssl: process.env.DB_SSL === 'true'
+        ? { rejectUnauthorized: true }
+        : undefined,
+
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0
 });
 
-pool.getConnection()
-    .then(connection => {
-        console.log('Connection to MySQL established');
+async function testConnection() {
+    try {
+        const connection = await pool.getConnection();
+
+        console.log('MySQL connected successfully');
+
         connection.release();
-    })
-    .catch(err => {
-        console.log('MySQL error connection', err);
-    });
+    } catch (error) {
+        console.error(
+            'MySQL connection error:',
+            error.message
+        );
+    }
+}
+
+testConnection();
 
 module.exports = pool;
