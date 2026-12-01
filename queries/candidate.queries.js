@@ -32,9 +32,10 @@ const queriesCandidates = {
     WHERE email = ?
     `,
     loginCandidate: `
-    UPDATE candidate
-    SET logged = 1
-    WHERE email = ?
+        UPDATE candidate
+        SET logged = 1,
+            last_logged_date = NOW()
+        WHERE email = ?
     `,
     logoutCandidate: `
     UPDATE candidate
