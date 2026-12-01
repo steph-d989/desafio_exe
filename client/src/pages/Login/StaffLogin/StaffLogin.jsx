@@ -30,16 +30,9 @@ const StaffLogin = () => {
             }
 
             const data = await response.json();
-            console.log('Staff login response:', data);
 
-            login({
-                token: data.token,
-                userType: 'staff',
-                first_name: data.user.first_name,
-                last_name: data.user.last_name,
-                email: data.user.email,
-                id_role: data.user.id_role
-            });
+            login(data);
+
             setUserType("staff");
 
             const from = location.state?.from?.pathname || "/dashboard";

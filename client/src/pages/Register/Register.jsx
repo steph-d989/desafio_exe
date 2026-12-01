@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Card, TextField, Button, Typography, Select, MenuItem, InputLabel, FormControl } from '@mui/material';
-import LoginGoogle from '../../components/LoginGoogle';
 import { useNavigate } from 'react-router-dom';
 
 const Register = () => {
@@ -16,6 +15,18 @@ const Register = () => {
     const handleSubmit = async (event) => {
         event.preventDefault();
         setMessage('');
+        if (password.length < 8) {
+            setMessage(
+                'La contraseña debe tener al menos 8 caracteres'
+            );
+            return;
+        }
+
+        if (!gender) {
+            setMessage('Selecciona una opción de género');
+            return;
+        }
+        
         const registerData = {
             email: email,
             password: password,
@@ -113,7 +124,6 @@ const Register = () => {
                     </div>
                     {message && <Typography color={message.includes('exitoso') ? 'primary' : 'error'}>{message}</Typography>}
                 </form>
-                <LoginGoogle />
                 <p className='log_opc'>¿ya estas registrado? <a href='/login'>Login</a></p>
             </Card>
         </div>
