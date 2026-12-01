@@ -41,18 +41,36 @@ const Dashboard = () => {
   const newCandidatesLastWeek = candidates.filter(
     c => new Date(c.registration_date) > new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
   ).length;
-  const offeredCandidates = candidates.filter(c => c.name_status === 'Ofertado').length;
-  const offeredPercentage = (offeredCandidates / totalCandidates * 100).toFixed(2);
-  const status2AndMoreCandidates = candidates.filter(c => ['Solicitud', 'CentroEvaluacion', 'Entrevista1', 'Entrevista2', 'Ofertado'].includes(c.name_status)).length;
-  const status2AndMorePercentage = (status2AndMoreCandidates / totalCandidates * 100).toFixed(2);
+
+  const offeredCandidates = candidates.filter(
+    c => c.name_status === 'Ofertado'
+  ).length;
+
+  const offeredPercentage = totalCandidates > 0
+    ? (offeredCandidates / totalCandidates * 100).toFixed(2)
+    : '0.00';
+
+  const status2AndMoreCandidates = candidates.filter(
+    c => [
+      'Solicitud',
+      'CentroEvaluacion',
+      'Entrevista1',
+      'Entrevista2',
+      'Ofertado'
+    ].includes(c.name_status)
+  ).length;
+
+  const status2AndMorePercentage = totalCandidates > 0
+    ? (status2AndMoreCandidates / totalCandidates * 100).toFixed(2)
+    : '0.00';
 
   return (
     <section className="dashboard">
       <article>
         {view === 'overview' && (
           <>
-            
-            <Redirector candidates={candidates}/>
+
+            <Redirector candidates={candidates} />
             <Overview
               totalCandidates={totalCandidates}
               newCandidatesLastWeek={newCandidatesLastWeek}

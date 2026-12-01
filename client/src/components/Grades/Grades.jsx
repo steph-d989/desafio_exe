@@ -77,11 +77,33 @@ const Grades = ({ grades, assessments, candidateName, idCandidate, idStaff, emai
   };
 
   const handleSubmit = async (assessmentId) => {
+    
     const gradeData = newGrades[assessmentId];
-    if (!gradeData || Object.values(gradeData).some(v => v === undefined)) {
-      alert("Por favor, complete todos los campos.");
-      return;
+
+    const requiredFields = [
+        'professionality',
+        'domain',
+        'resilience',
+        'social_hab',
+        'leadership',
+        'collaboration',
+        'commitment',
+        'initiative'
+    ];
+
+    if (
+        !gradeData ||
+        requiredFields.some(field =>
+            !Number.isInteger(gradeData[field]) ||
+            gradeData[field] < 1 ||
+            gradeData[field] > 5
+        ) ||
+        !gradeData.feedback?.trim()
+    ) {
+        alert("Califica todas las competencias y agrega un comentario.");
+        return;
     }
+
 
     const submissionData = {
       id_candidate: idCandidate,

@@ -1,46 +1,38 @@
-import React, { useState, useEffect } from 'react';
-import Cookies from 'js-cookie';
-import { useNavigate } from 'react-router-dom';
+
+import React from 'react';
+import { Navigate } from 'react-router-dom';
+import { useAuth } from '../../context/Authcontext';
 
 const StaffHome = () => {
-  const [userData, setUserData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
 
-  useEffect(() => {
-    const token = Cookies.get('access-token');
-    const user = Cookies.get('user');
+    const {
+        token,
+        userType,
+        name,
+        email,
+        role,
+        loading
+    } = useAuth();
 
-    if (!token || !user) {
-      navigate('/login');
-      return;
+    if (loading) {
+        return <div>Cargando...</div>;
     }
 
-    try {
-      const parsedUser = JSON.parse(user);
-      if (!parsedUser.isStaff) {
-        navigate('/candidate-home');
-        return;
-      }
-      setUserData(parsedUser);
-    } catch (error) {
-      console.error('Error parsing user data:', error);
-      navigate('/login');
+    if (!token) {
+        return <Navigate to="/login" replace />;
     }
 
-    setLoading(false);
-  }, [navigate]);
+    if (userType !== 'staff') {
+        return <Navigate to="/unauthorized" replace />;
+    }
 
-  if (loading) return <div>Cargando...</div>;
-  if (!userData) return <div>No se encontraron datos del miembro del staff</div>;
-
-  return (
-    <div className="staff-home">
-      <h1>Bienvenido, {userData.firstName}</h1>
-      <p>Email: {userData.email}</p>
-      <p>Rol: {userData.role}</p>
-    </div>
-  );
+    return (
+        <div className="staff-home">
+            <h1>Bienvenido, {name}</h1>
+            <p>Email: {email}</p>
+            <p>Rol: {role}</p>
+        </div>
+    );
 };
 
 export default StaffHome;

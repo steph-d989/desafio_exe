@@ -36,18 +36,29 @@ const Editor = ({ candidateData }) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      const token = Cookies.get('access-token');
-      console.log(formData)
-      await axios.put(`${API_URL}/candidate/${candidateData.email}`, formData, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      setMessage('Perfil actualizado');
-    } catch (error) {
-      setMessage('Error al actualizar el perfil');
-    }
+      e.preventDefault();
+
+      try {
+          const token = Cookies.get('access_token');
+
+          await axios.put(
+              `${API_URL}/candidate`,
+              formData,
+              {
+                  headers: {
+                      Authorization: `Bearer ${token}`
+                  }
+              }
+          );
+
+          setMessage('Perfil actualizado');
+
+      } catch (error) {
+          console.error('Error al actualizar el perfil:', error.message);
+          setMessage('Error al actualizar el perfil');
+      }
   };
 
   const inputProps = {
