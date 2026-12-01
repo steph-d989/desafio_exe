@@ -71,7 +71,7 @@ app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(cookieParser());
-app.use(morgan(':method :host :status - :response-time ms :body'));
+app.use(morgan(':method :status - :response-time ms'));
 
 // app.use(passport.initialize());
 // app.use(passport.session());

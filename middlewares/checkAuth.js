@@ -1,21 +1,32 @@
+
 const jwt = require('jsonwebtoken');
-const jwt_secret = process.env.ULTRA_SECRET_KEY;
 
 const checkAuth = (req, res, next) => {
-  const token = req.cookies['access_token'];
-  
-  if (!token) {
-    return res.redirect(302, '/?message=Acceso denegado. Por favor, inicia sesión.');
-  }
+    const authorization = req.headers.authorization;
 
-  jwt.verify(token, jwt_secret, (err, decoded) => {
-    if (err) {
-      return res.redirect(302, '/?message=Sesión inválida. Por favor, inicia sesión de nuevo.');
+    if (!authorization || !authorization.startsWith('Bearer ')) {
+        return res.status(401).json({
+            message: 'Token de autenticación requerido'
+        });
     }
-    
-    req.user = decoded;
-    next();
-  });
+
+    const token = authorization.split(' ')[1];
+
+    try {
+        const decoded = jwt.verify(
+            token,
+            process.env.JWT_SECRET,
+            { algorithms: ['HS256'] }
+        );
+
+        req.user = decoded;
+        next();
+
+    } catch (error) {
+        return res.status(401).json({
+            message: 'Token inválido o expirado'
+        });
+    }
 };
 
 module.exports = checkAuth;
