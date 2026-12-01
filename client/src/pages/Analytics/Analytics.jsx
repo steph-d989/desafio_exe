@@ -45,7 +45,7 @@ const Analytics = () => {
       try {
         const [candidatesResponse, statusesResponse] = await Promise.all([
           axios.get(`${API_URL}/candidate`),
-          axios.get(`${API_URL}//status`)
+          axios.get(`${API_URL}/status`)
         ]);
 
         setCandidates(candidatesResponse.data);
@@ -112,9 +112,13 @@ const Analytics = () => {
     c => new Date(c.registration_date) > new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
   ).length;
   const offeredCandidates = candidates.filter(c => c.name_status === 'Ofertado').length;
-  const offeredPercentage = (offeredCandidates / totalCandidates * 100).toFixed(2);
+  const offeredPercentage = totalCandidates > 0
+    ? (offeredCandidates / totalCandidates * 100).toFixed(2)
+    : '0.00';
   const status2AndMoreCandidates = candidates.filter(c => ['Solicitud', 'CentroEvaluacion', 'Entrevista1', 'Entrevista2', 'Ofertado'].includes(c.name_status)).length;
-  const status2AndMorePercentage = (status2AndMoreCandidates / totalCandidates * 100).toFixed(2);
+  const status2AndMorePercentage = totalCandidates > 0
+    ? (status2AndMoreCandidates / totalCandidates * 100).toFixed(2)
+    : '0.00';
 
   const createRadarChart = (ctx, data, color, title) => {
     return new Chart(ctx, {

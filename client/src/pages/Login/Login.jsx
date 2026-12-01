@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import LoginGoogle from '../../components/LoginGoogle';
 import { Card, TextField, Button, Typography, Tabs, Tab } from '@mui/material';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/Authcontext';
@@ -36,7 +35,14 @@ const Login = () => {
 
             setUserType("candidate");
 
-            const statusResponse = await fetch(`${API_URL}/candidate/${email}`);
+            const statusResponse = await fetch(
+                `${API_URL}/candidate/${encodeURIComponent(email)}`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${data.token}`
+                    }
+                }
+            );
             if (!statusResponse.ok) {
                 throw new Error('Failed to fetch candidate status');
             }
@@ -95,7 +101,6 @@ const Login = () => {
                             </div>
                             {error && <Typography color="error">{error}</Typography>}
                         </form>
-                        <LoginGoogle />
                         <a className='log_opc' href='/register'>Registrarme</a>
                     </>
                 )}

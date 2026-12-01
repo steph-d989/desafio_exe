@@ -1,7 +1,7 @@
 
 -- ==========================================
 -- TALENTFLOW - DATABASE SCHEMA
--- Version: 1.0
+-- Version 1.0
 -- ==========================================
 
 CREATE DATABASE IF NOT EXISTS talentflow
@@ -17,21 +17,21 @@ CREATE TABLE IF NOT EXISTS role (
     name_role VARCHAR(100) NOT NULL UNIQUE
 );
 
--- 2. CANDIDATE STATUS
+-- 2. ESTADOS
 
 CREATE TABLE IF NOT EXISTS status (
     id_status INT AUTO_INCREMENT PRIMARY KEY,
     name_status VARCHAR(100) NOT NULL UNIQUE
 );
 
--- 3. ASSESSMENTS
+-- 3. EVALUACIONES
 
 CREATE TABLE IF NOT EXISTS assessment (
     id_assessment INT AUTO_INCREMENT PRIMARY KEY,
     name_assessment VARCHAR(150) NOT NULL UNIQUE
 );
 
--- 4. STAFF
+-- 4. PERSONAL
 
 CREATE TABLE IF NOT EXISTS staff (
     id_staff INT AUTO_INCREMENT PRIMARY KEY,
@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS staff (
         ON DELETE RESTRICT
 );
 
--- 5. CANDIDATES
+-- 5. CANDIDATOS
 
 CREATE TABLE IF NOT EXISTS candidate (
     id_candidate INT AUTO_INCREMENT PRIMARY KEY,
@@ -71,16 +71,19 @@ CREATE TABLE IF NOT EXISTS candidate (
         ON DELETE RESTRICT
 );
 
--- 6. APPLICATION FORMS
+-- 6. FORMULARIOS
 
 CREATE TABLE IF NOT EXISTS form (
     id_form INT AUTO_INCREMENT PRIMARY KEY,
     id_candidate INT NOT NULL,
     academic_degree VARCHAR(255),
-    average_grade VARCHAR(50),
+    average_grade DECIMAL(4,2),
     languages TEXT,
     experience TEXT,
     about_you TEXT,
+
+    CONSTRAINT chk_average_grade
+        CHECK (average_grade BETWEEN 0 AND 10),
 
     CONSTRAINT fk_form_candidate
         FOREIGN KEY (id_candidate)
@@ -88,20 +91,20 @@ CREATE TABLE IF NOT EXISTS form (
         ON DELETE CASCADE
 );
 
--- 7. SKILLS AND GRADES
+-- 7. CALIFICACIONES Y COMPETENCIAS
 
 CREATE TABLE IF NOT EXISTS grades_apt (
     id_grade INT AUTO_INCREMENT PRIMARY KEY,
     id_candidate INT NOT NULL,
 
-    professionality DECIMAL(5,2),
-    domain DECIMAL(5,2),
-    resilience DECIMAL(5,2),
-    social_hab DECIMAL(5,2),
-    leadership DECIMAL(5,2),
-    collaboration DECIMAL(5,2),
-    commitment DECIMAL(5,2),
-    initiative DECIMAL(5,2),
+    professionality INT,
+    domain INT,
+    resilience INT,
+    social_hab INT,
+    leadership INT,
+    collaboration INT,
+    commitment INT,
+    initiative INT,
 
     id_assessment INT NOT NULL,
     assessment_date DATETIME DEFAULT CURRENT_TIMESTAMP,

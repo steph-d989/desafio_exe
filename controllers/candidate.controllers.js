@@ -41,47 +41,53 @@ const transporter = require('../config/nodemailer');
  * // Request Body: { "first_name": "John", "last_name": "Doe", "email": "john.doe@example.com", "gender": "male" }
  * // Respuesta: { "error": "Todos los campos son requeridos" }
  */
+
 const createCandidate = async (req, res) => {
     const errors = validationResult(req);
+
     if (!errors.isEmpty()) {
-        return res.status(400).json({ errors: errors.array() });
+        return res.status(400).json({
+            errors: errors.array()
+        });
     }
-    
+
     const { first_name, last_name, email, password, gender } = req.body;
 
     if (!first_name || !last_name || !email || !password || !gender) {
-        return res.status(400).json({ error: 'Todos los campos son requeridos' });
+        return res.status(400).json({
+            error: 'Todos los campos son requeridos'
+        });
     }
 
     try {
         const saltRounds = 10;
         const passwordHash = await bcrypt.hash(password, saltRounds);
-        const result = await candidateModels.createCandidate(first_name, last_name, email, passwordHash, gender);
-        if (result === 0) {
-            return res.status(500).json({ error: 'Error al crear el candidato' });
-        }
-       
-        const mailOptions = {
-            from: 'no-reply@example.com',
-            to: email,
-            subject: 'Bienvenido a Nuestra Plataforma',
-            text: `Hola ${first_name},\n\nGracias por registrarte en nuestra plataforma. Rellena el formulario de solicitud si aun no lo has hecho aqui\n\nhttps://desafio-exe-1.onrender.com/login\n\nSaludos,\nExe`
-        };
 
-        transporter.sendMail(mailOptions, (error, info) => {
-            if (error) {
-                console.error('Error al enviar el correo:', error);
-                return res.status(500).json({ message: 'Usuario registrado, pero no se pudo enviar el correo electrónico.' });
-            } else {
-                console.log('Correo enviado:', info.response);
-                res.status(201).json({ message: 'Candidato creado exitosamente y correo electrónico enviado.' });
-            }
+        const result = await candidateModels.createCandidate(
+            first_name,
+            last_name,
+            email,
+            passwordHash,
+            gender
+        );
+
+        if (result === 0) {
+            return res.status(500).json({
+                error: 'Error al crear el candidato'
+            });
+        }
+
+        return res.status(201).json({
+            message: 'Candidato creado exitosamente'
         });
-        res.status(201).json({ message: 'Candidato creado exitosamente'});
+
     } catch (err) {
-        res.status(500).json({ error: 'Error al crear el Candidato' });
+        return res.status(500).json({
+            error: 'Error al crear el Candidato'
+        });
     }
 };
+
 
 /**
  * @function readCandidate
@@ -229,7 +235,7 @@ const updateCandidateByCandidate = async (req, res) => {
     }
 
     try {
-        const result = await candidateModels.updateCandidatebyCandidate({ first_name, last_name, gender, email });
+        const result = await candidateModels.updateCandidateByCandidate({ first_name, last_name, gender, email });
         if (result === 0) {
             return res.status(404).json({ error: 'Candidato no encontrado' });
         }
@@ -351,7 +357,7 @@ const deleteCandidate = async (req, res) => {
     if (!errors.isEmpty()) {
         return res.status(400).json({ errors: errors.array() });
     }
-    
+
     const { email } = req.params;
 
     try {
@@ -367,47 +373,51 @@ const deleteCandidate = async (req, res) => {
 
 const loginCandidate = async (req, res) => {
     const { email, password } = req.body;
-    
-    try {
-      let user = await candidateModels.readCandidateByEmail(email);
-  
-      if (!user) {
-        return res.status(400).json({ message: 'Usuario no encontrado' });
-      }
-  
-      const isMatch = await bcrypt.compare(password, user.password);
-      if (!isMatch) {
-        return res.status(400).json({ message: 'Contraseña incorrecta' });
-      }
-  
-      await candidateModels.loginCandidate(email)
-  
-      const token = jwt.sign(
-        { id: user.id_candidate, 
-          email: user.email,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          status: user.name_status
-         },
-        process.env.JWT_SECRET,
-        { expiresIn: '1d' }
-      );
-  
-      const userData = {
-        id: user.id,
-        email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName
-      };
-  
-      res.json({ token, user: userData });
-    } catch (error) {
-      console.error(error);
-      res.status(500).json({ message: 'Error del servidor' });
-    }
-  };
 
-  const getCandidateFromToken = (req, res) => {
+    try {
+        let user = await candidateModels.readCandidateByEmail(email);
+
+        if (!user || !user.active) {
+            return res.status(401).json({
+                message: 'Credenciales incorrectas'
+            });
+        }
+
+        const isMatch = await bcrypt.compare(password, user.password);
+        if (!isMatch) {
+            return res.status(400).json({ message: 'Contraseña incorrecta' });
+        }
+
+        await candidateModels.loginCandidate(email)
+
+        const token = jwt.sign(
+            {
+                id: user.id_candidate,
+                email: user.email,
+                firstName: user.first_name,
+                lastName: user.last_name,
+                status: user.name_status,
+                userType: 'candidate'
+            },
+            process.env.JWT_SECRET,
+            { expiresIn: '1d' }
+        );
+
+        const userData = {
+            id: user.id_candidate,
+            email: user.email,
+            firstName: user.first_name,
+            lastName: user.last_name
+        };
+
+        res.json({ token, user: userData });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Error del servidor' });
+    }
+};
+
+const getCandidateFromToken = (req, res) => {
     const token = req.headers.authorization ? req.headers.authorization.split(' ')[1] : null;
     if (!token) {
         return res.status(401).send({ message: 'No token provided' });

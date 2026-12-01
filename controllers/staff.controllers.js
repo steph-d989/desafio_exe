@@ -234,43 +234,48 @@ const loginStaff = async (req, res) => {
     const { email, password } = req.body;
     
     try {
-      let user = await staffModels.readStaffByEmail(email);
-  
-      if (!user) {
-        return res.status(400).json({ message: 'Usuario no encontrado' });
-      }
-  
-      const isMatch = await bcrypt.compare(password, user.password);
-      if (!isMatch) {
-        return res.status(400).json({ message: 'Contraseña incorrecta' });
-      }
-  
-      await staffModels.loginStaff(email)
-  
-      const token = jwt.sign(
-        { id: user.id_staff, 
-          email: user.email,
-          rol: user.name_role
-         },
-        process.env.JWT_SECRET,
-        { expiresIn: '1d' }
-      );
-  
-      const userData = {
-        id: user.id,
-        email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName
-      };
-  
-      res.json({ token, user: userData });
-    } catch (error) {
-      console.error(error);
-      res.status(500).json({ message: 'Error del servidor' });
-    }
-  };
+        let user = await staffModels.readStaffByEmail(email);
+    
+        if (!user || !user.active) {
+            return res.status(401).json({
+                message: 'Credenciales incorrectas'
+            });
+        }
+    
+        const isMatch = await bcrypt.compare(password, user.password);
+        if (!isMatch) {
+            return res.status(400).json({ message: 'Contraseña incorrecta' });
+        }
+    
+        await staffModels.loginStaff(email)
+    
+        const token = jwt.sign(
+            {
+                id: user.id_staff,
+                email: user.email,
+                rol: user.name_role,
+                userType: 'staff'
+            },
+            process.env.JWT_SECRET,
+            { expiresIn: '1d' }
+        );
 
-  const resetPassword = async (req, res) => {
+        const userData = {
+            id: user.id_staff,
+            email: user.email,
+            firstName: user.first_name,
+            lastName: user.last_name,
+            rol: user.name_role
+        };
+
+        res.json({ token, user: userData });
+        } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Error del servidor' });
+        }
+    };
+
+const resetPassword = async (req, res) => {
     const { email } = req.params;
     const { password } = req.body;
 
