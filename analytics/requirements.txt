@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+pandas
+numpy
+sqlalchemy
+pymysql
+python-dotenv
+cryptography
+scikit-learn
+scipy
+matplotlib
+seaborn
+jupyter
+pytest
+httpx

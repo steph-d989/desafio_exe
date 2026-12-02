@@ -27,3 +27,13 @@ coverage/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.ruff_cache/
